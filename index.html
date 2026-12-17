@@ -568,12 +568,30 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--blue
 @media(max-width:1000px){.list-head{display:block}.list-controls{margin-top:10px;flex-wrap:wrap}.detail-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.sidebar nav button{flex:none}.panel{padding:16px}.list-controls select{flex:1;min-width:0}.question-row .chip{font-size:.68rem}.detail-header{flex-wrap:wrap}.detail-header>div{width:100%}.detail-header .chip{margin:0}.detail-header .status-actions{margin-left:auto}.detail-header h1{font-size:1.32rem}.hero-content{max-width:78%}.hero h2{font-size:1.28rem}.hero p{font-size:.84rem}.filter{padding:6px 7px;font-size:.78rem}}
 @media(max-width:490px){.stat-label{font-size:.71rem}.choice-list{padding:8px}.choice{font-size:.95rem}.question-link{padding:10px}.list-controls select{font-size:.9rem}.hero-content{max-width:90%}.hero p{max-width:85%}.subject-chip{min-width:0}.intro p{font-size:.88rem}}
+
+.folder-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.folder-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;text-align:left;align-items:center;gap:15px;padding:20px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.folder-card:hover{border-color:var(--hover-line);box-shadow:0 3px 12px #263d7110}
+.folder-card .icon{display:grid;place-items:center;width:48px;height:48px;background:var(--warm);color:var(--amber);border-radius:13px;font-size:25px}
+.folder-card:nth-child(even) .icon{background:var(--soft-blue);color:var(--blue)}
+.folder-card strong,.folder-card small{display:block}
+.folder-card small{margin-top:4px}
+.folder-card progress{margin:6px 0 0;height:8px}
+.folder-card .arrow{font-size:22px;color:var(--muted)}
+#folderTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+#folderTools .primary{margin-left:auto}
+#folderIndex .intro{align-items:center}
+#folderIndex .intro p{font-size:.91rem}
+#folderShortcut{display:flex;align-items:center;gap:8px;margin:-6px 0 22px;font-size:.92rem;color:var(--blue);background:none;border:0;font-weight:700;padding:6px 0}
+@media(max-width:880px){.folder-grid{grid-template-columns:minmax(0,1fr);gap:10px}.folder-card{padding:15px;gap:12px}}
+@media(max-width:490px){#folderTools{gap:6px}#folderTools button{padding:9px;font-size:.8rem}.folder-card .icon{width:40px;height:40px}.folder-card small{font-size:.76rem}}
 </style>
 <div class="shell">
  <aside class="sidebar">
   <button class="brand" data-view="home"><span class="brand-icon icon" aria-hidden="true">auto_stories</span><span>衛生ノート<small>第一種衛生管理者</small></span></button>
   <nav aria-label="学習メニュー">
    <button data-view="home"><span class="icon" aria-hidden="true">home</span>ダッシュボード</button>
+   <button data-view="folders"><span class="icon" aria-hidden="true">folder</span>フォルダ</button>
    <button data-view="all"><span class="icon" aria-hidden="true">book</span>問題一覧</button>
    <button data-view="weak"><span class="icon" aria-hidden="true">star</span>苦手な問題<span id="badge" class="nav-count"></span></button>
    <button data-view="done"><span class="icon" aria-hidden="true">check_circle</span>できた問題</button>
@@ -592,7 +610,15 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--blue
   </header>
   <div id="view">
    <div role="alert" id="warning"></div>
+   <section id="folderIndex" hidden>
+    <div class="intro"><div><h1>公表回別フォルダ</h1><p id="folderSummary"></p></div></div>
+    <div id="folderCards" class="folder-grid"></div>
+   </section>
    <div id="catalog">
+    <div id="folderTools" hidden>
+     <button class="button secondary" data-view="folders"><span class="icon" aria-hidden="true">arrow_back</span>フォルダ一覧</button>
+     <button class="button primary" id="folderResume">問題を解く</button>
+    </div>
     <div id="dashboard">
      <div class="intro"><div><h1>学習ダッシュボード</h1><p>過去問を解いて、苦手なところを復習しよう。</p></div>
      <span class="today"><span class="icon" aria-hidden="true">calendar_today</span><span id="today"></span></span></div>
@@ -603,6 +629,7 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--blue
       <button class="button primary" id="resume"><span class="icon" aria-hidden="true">auto_stories</span><span id="resumeText"></span></button></div>
      </section>
      <div id="stats" class="stats"></div>
+     <button id="folderShortcut" data-view="folders"><span class="icon" aria-hidden="true">folder</span>公表回別フォルダを開く</button>
     </div>
     <div class="list-head"><h2 id="listTitle">問題一覧</h2>
      <div class="list-controls"><label class="search"><span class="icon" aria-hidden="true">search</span><input type="search" id="search" placeholder="問題を検索" aria-label="問題を検索"></label>
@@ -655,12 +682,42 @@ const titles=['関係法令（有害業務）','労働衛生（有害業務）',
 const group=n=>n<=10?0:n<=20?1:n<=27?2:n<=34?3:4;
 const label=d=>'令和'+(+d.slice(0,4)-2018)+'年'+Number(d.slice(4))+'月公表';
 const all=questions.map((_,i)=>i);
-for(const d of new Set(questions.map(q=>q[0])))$('year').add(new Option(label(d),d));
+const folders=new Map();
+for(const id of all){
+ const date=questions[id][0];
+ if(!folders.has(date))folders.set(date,[]);
+ folders.get(date).push(id);
+}
+for(const d of folders.keys())$('year').add(new Option(label(d),d));
 titles.forEach((t,i)=>$('category').add(new Option(t,i)));
 const key='eisei438.v1';
 let state={list:all,pos:0,marks:{},history:{},answers:{}};
 try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
-state.orders??={};
+// Keep the original exercise and each exam's progress independent.
+state.folders??={};
+let session=state,folderDate='';
+session.orders??={};
+function selectSession(date=''){
+ folderDate=date;
+ if(!date){session=state;return}
+ session=state.folders[date]??={list:folders.get(date).slice(),pos:0,orders:{},answers:{}};
+}
+function folderIndex(){
+ $('folderSummary').textContent=folders.size+'回分・全'+all.length+'問。フォルダを開くと、その回だけを演習できます。';
+ $('folderCards').replaceChildren();
+ for(const [date,ids] of folders){
+  const attempted=ids.filter(id=>state.history[id]).length;
+  const btn=document.createElement('button');
+  btn.className='folder-card';btn.dataset.date=date;
+  btn.innerHTML='<span class="icon" aria-hidden="true">folder</span><span><strong></strong><small></small><progress aria-label="解答済み"></progress></span><span class="arrow" aria-hidden="true">›</span>';
+  btn.querySelector('strong').textContent=label(date);
+  btn.querySelector('small').textContent=ids.length+'問中 '+attempted+'問 解答済み';
+  const bar=btn.querySelector('progress');bar.max=ids.length;bar.value=attempted;
+  btn.onclick=()=>browse('folder',date);
+  $('folderCards').append(btn);
+ }
+}
+$('folderResume').onclick=()=>go(session.pos);
 const originalOrder=[1,2,3,4,5];
 function shuffled(items){
  const copy=items.slice();
@@ -672,26 +729,26 @@ function shuffled(items){
 }
 // Only the display order changes. History, grading and images use original numbers.
 function choiceOrder(id){
- if(!state.randomChoices)return originalOrder;
- if(!state.orders[id]){
-  if(state.answers[id])return originalOrder;
-  state.orders[id]=shuffled(originalOrder);
+ if(!session.randomChoices)return originalOrder;
+ if(!session.orders[id]){
+  if(session.answers[id])return originalOrder;
+  session.orders[id]=shuffled(originalOrder);
  }
- return state.orders[id];
+ return session.orders[id];
 }
 let selected=0,page=0;
 function persist(){
  try{localStorage.setItem(key,JSON.stringify(state))}catch{$('warning').textContent='この環境では保存できません。'}
 }
-const current=()=>state.list[state.pos];
+const current=()=>session.list[session.pos];
 function grid(){
- const list=state.list;
+ const list=session.list;
  $('grid').replaceChildren();
  list.slice(page*20,page*20+20).forEach((id,i)=>{
   const btn=document.createElement('button'),index=page*20+i;
   btn.textContent=index+1;
-  const a=state.answers[id];
-  btn.className=(a?a===questions[id][2]?'correct':'wrong':'')+(index===state.pos?' current':'');
+  const a=session.answers[id];
+  btn.className=(a?a===questions[id][2]?'correct':'wrong':'')+(index===session.pos?' current':'');
   btn.onclick=()=>go(index);
   $('grid').append(btn);
  });
@@ -701,47 +758,67 @@ function grid(){
 }
 state.notes??={};
 let view='home',listPage=0,tab='all',returnScroll=0;
-const names={home:'ダッシュボード',all:'問題一覧',weak:'苦手な問題',done:'できた問題',saved:'ブックマーク',practice:'問題演習'};
+const names={folders:'フォルダ',folder:'フォルダ内の問題一覧',home:'ダッシュボード',all:'問題一覧',weak:'苦手な問題',done:'できた問題',saved:'ブックマーク',practice:'問題演習'};
 const statuses={weak:'苦手',done:'できた',new:'未解答'};
 function statusFor(id){
  const answer=state.history[id];
  return !answer?'new':answer===questions[id][2]?'done':'weak';
 }
 function show(name){
- try{sessionStorage.setItem(key+'.screen',name)}catch{}
- $('catalog').hidden=name==='practice';
+ try{
+  sessionStorage.setItem(key+'.screen',name);
+  sessionStorage.setItem(key+'.folder',folderDate);
+ }catch{}
+ $('folderIndex').hidden=name!=='folders';
+ $('folderTools').hidden=name!=='folder';
+ $('period').hidden=name==='folder';
+ $('shuffle').hidden=name==='folders';
+ $('shuffle').title=folderDate?'このフォルダの未解答の問題と選択肢をシャッフル':'未解答の問題と選択肢の順番をシャッフル';
+ $('catalog').hidden=name==='practice'||name==='folders';
  $('practice').hidden=name!=='practice';
  $('dashboard').hidden=name!=='home';
  $('crumb').textContent=names[name];
  for(const btn of document.querySelectorAll('nav [data-view]')){
-  if(btn.dataset.view===name)btn.setAttribute('aria-current','page');
+  if(btn.dataset.view===(folderDate?'folders':name))btn.setAttribute('aria-current','page');
   else btn.removeAttribute('aria-current');
  }
 }
-function browse(name){
+function browse(name,date=''){
+ selectSession(date);
  view=name;tab='all';listPage=0;returnScroll=0;
  $('search').value=$('period').value=$('topic').value='';
- show(name);catalog();scrollTo(0,0);
+ show(name);
+ if(name==='folders'){
+  $('badge').textContent=state.list.filter(i=>statusFor(i)==='weak').length||'';
+  folderIndex();
+ }else catalog();
+ scrollTo(0,0);
 }
 for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>browse(button.dataset.view);
 $('today').textContent=new Intl.DateTimeFormat('ja-JP',{month:'long',day:'numeric',weekday:'short',timeZone:'Asia/Tokyo'}).format(new Date());
 for(const option of [...$('year').options].slice(1))$('period').append(option.cloneNode(true));
 for(const option of [...$('category').options].slice(1))$('topic').append(option.cloneNode(true));
 function catalog(){
- const size=state.list.length;
- const count=state.list.filter(i=>state.answers[i]).length;
+ const size=session.list.length;
+ const count=session.list.filter(i=>session.answers[i]).length;
  const totals={all:size,weak:0,done:0,new:0};
- for(const id of state.list)totals[statusFor(id)]++;
+ for(const id of session.list)totals[statusFor(id)]++;
  $('badge').textContent=totals.weak||'';
- $('eyebrow').textContent=state.started||count?'前回の続き':'第一種衛生管理者';
- $('resumeTitle').textContent=state.started||count?label(questions[current()][0])+' 問'+questions[current()][1]:'学習を始めよう';
- $('resumeInfo').textContent=state.started||count?size+'問中 '+count+'問 解答済み':'令和4〜8年公表・全438問';
- $('resumeText').textContent=state.started||count?'続きを解く':'問題を解く';
+ $('eyebrow').textContent=session.started||count?'前回の続き':'第一種衛生管理者';
+ $('resumeTitle').textContent=session.started||count?label(questions[current()][0])+' 問'+questions[current()][1]:'学習を始めよう';
+ $('resumeInfo').textContent=session.started||count?size+'問中 '+count+'問 解答済み':'令和4〜8年公表・全438問';
+ $('resumeText').textContent=session.started||count?'続きを解く':'問題を解く';
  $('stats').replaceChildren();
  for(const [name,icon] of [['all','book'],['weak','star'],['done','check_circle']]){
   const btn=document.createElement('button');btn.className='stat';
   btn.innerHTML='<span aria-hidden="true" class="icon stat-icon '+name+'">'+icon+'</span><span><span class="stat-label">'+(name==='all'?'出題範囲':names[name])+'</span><strong>'+totals[name]+'<small>問</small></strong></span>';
   btn.onclick=()=>browse(name);$('stats').append(btn);
+ }
+ if(folderDate){
+  $('listTitle').textContent=label(folderDate);
+  $('folderResume').textContent=session.started?'続きを解く':'問題を解く';
+  $('scope').textContent='全'+size+'問（問'+questions[folders.get(folderDate)[0]][1]+'〜44）。上の「ランダム出題」でこの回だけをシャッフルできます。';
+  listRows();return;
  }
  $('listTitle').textContent=view==='home'?names.all:names[view];
  $('scope').textContent=size<all.length?'今回の演習 '+size+'問が対象です。出題設定で範囲を変更できます。':'';
@@ -749,7 +826,7 @@ function catalog(){
 }
 function listRows(){
  const d=$('period').value,c=$('topic').value,term=$('search').value.trim().normalize('NFKC').toLowerCase();
- const ids=state.list.filter(id=>{
+ const ids=session.list.filter(id=>{
   const [date,n,,...text]=questions[id];
   return (view!=='saved'||state.marks[id])&&
    (!statuses[view]||statusFor(id)===view)&&(!d||date===d)&&(c===''||group(n)===Number(c))&&
@@ -777,7 +854,7 @@ function listRows(){
   btn.querySelector('.subject-chip').textContent=titles[group(n)].slice(0,4);
   btn.querySelector('.q-title').textContent=prompt;
   btn.querySelector('.q-meta').textContent=label(date)+' 問'+n+(state.marks[id]?' ・保存済み':'');
-  btn.onclick=()=>go(state.list.indexOf(id));
+  btn.onclick=()=>go(session.list.indexOf(id));
   item.append(btn);$('rows').append(item);
  }
  if(!subset.length){
@@ -792,31 +869,31 @@ for(const id of ['period','topic','search'])$(id).oninput=()=>{listPage=0;listRo
 function turnPage(step){listPage+=step;listRows();$('listTitle').scrollIntoView()}
 $('older').onclick=()=>turnPage(-1);
 $('newer').onclick=()=>turnPage(1);
-$('resume').onclick=()=>go(state.pos);
+$('resume').onclick=()=>go(session.pos);
 $('return').onclick=()=>{show(view);catalog();scrollTo(0,returnScroll)};
 $('memo').oninput=()=>{state.notes[current()]=$('memo').value;persist()};
 $('retry').onclick=()=>{
  const id=current();
- delete state.answers[id];delete state.orders[id];go(state.pos);
+ delete session.answers[id];delete session.orders[id];go(session.pos);
 };
 
 function go(index){
  if($('practice').hidden)returnScroll=scrollY;
- show('practice');state.started=true;
- state.pos=index;page=Math.floor(index/20);selected=0;render();scrollTo(0,0);
+ show('practice');session.started=true;
+ session.pos=index;page=Math.floor(index/20);selected=0;render();scrollTo(0,0);
 }
 function render(){
- const id=current(),[date,n,answer,prompt,...choices]=questions[id],given=state.answers[id];
+ const id=current(),[date,n,answer,prompt,...choices]=questions[id],given=session.answers[id];
  const order=choiceOrder(id);
- const modes=[state.random&&'問題',state.randomChoices&&'選択肢'].filter(Boolean);
+ const modes=[session.random&&'問題',session.randomChoices&&'選択肢'].filter(Boolean);
  $('orderStatus').textContent=modes.length?modes.join('・')+'をランダム出題中':'';
- $('number').textContent='出題 '+(state.pos+1)+' / '+state.list.length;
+ $('number').textContent='出題 '+(session.pos+1)+' / '+session.list.length;
  $('return').lastChild.textContent=names[view]+'へ戻る';
  $('status').className='chip '+statusFor(id);
  $('status').textContent=statuses[statusFor(id)];
  $('retry').hidden=!given;
  $('result').className=given===answer?'correct':'wrong';
- $('badge').textContent=state.list.filter(i=>statusFor(i)==='weak').length||'';
+ $('badge').textContent=session.list.filter(i=>statusFor(i)==='weak').length||'';
  if($('memo').value!==(state.notes[id]||''))$('memo').value=state.notes[id]||'';
  $('date').textContent=label(date);
  $('original').textContent='問'+n;
@@ -839,11 +916,11 @@ function render(){
   btn.onclick=()=>{selected=num;render();$('choices').children[i].focus({preventScroll:true})};
   $('choices').append(btn);
  });
- const done=state.list.filter(i=>state.answers[i]),right=done.filter(i=>state.answers[i]===questions[i][2]).length;
- const complete=done.length===state.list.length;
+ const done=session.list.filter(i=>session.answers[i]),right=done.filter(i=>session.answers[i]===questions[i][2]).length;
+ const complete=done.length===session.list.length;
  $('count').textContent=done.length;
- $('total').textContent='/ '+state.list.length+' 問';
- $('bar').max=state.list.length;$('bar').value=done.length;
+ $('total').textContent='/ '+session.list.length+' 問';
+ $('bar').max=session.list.length;$('bar').value=done.length;
  $('score').textContent='正解 '+right+' 問';
  $('rate').textContent='正答率 '+(done.length?Math.round(100*right/done.length)+'%':'—');
  $('result').replaceChildren();
@@ -853,32 +930,32 @@ function render(){
   link.target='_blank';link.rel='noopener';link.textContent='解説を見る ↗';
   const position=num=>order.indexOf(num)+1;
   $('result').append((given===answer?'正解！':'不正解（回答 '+position(given)+'）')+'　正答 '+position(answer)+'　');
-  if(state.randomChoices)$('result').append(document.createElement('br'),'元の問題の正答は '+answer+' 番です。 ');
+  if(session.randomChoices)$('result').append(document.createElement('br'),'元の問題の正答は '+answer+' 番です。 ');
   $('result').append(link);
   if(complete)$('result').append(document.createElement('br'),'演習完了　'+done.length+'問中 '+right+'問正解');
  }
- $('prev').disabled=!state.pos;
+ $('prev').disabled=!session.pos;
  $('grade').disabled=!given&&!selected;
- $('grade').textContent=!given?'採点する':complete?'次の演習へ':state.pos===state.list.length-1?'未解答へ':'次の問題';
+ $('grade').textContent=!given?'採点する':complete?'次の演習へ':session.pos===session.list.length-1?'未解答へ':'次の問題';
  grid();persist();
 }
 $('grade').onclick=()=>{
  const id=current();
- if(!state.answers[id]){
+ if(!session.answers[id]){
   if(!selected)return;
-  state.history[id]=state.answers[id]=selected;render();
+  state.history[id]=session.answers[id]=selected;render();
   $('result').scrollIntoView({block:'nearest'});$('grade').focus({preventScroll:true});return;
  }
- const next=state.list.findIndex(i=>!state.answers[i]);
+ const next=session.list.findIndex(i=>!session.answers[i]);
  if(next===-1)return settings();
- if(state.random){
-  const following=state.list.findIndex((id,index)=>index>state.pos&&!state.answers[id]);
+ if(session.random){
+  const following=session.list.findIndex((id,index)=>index>session.pos&&!session.answers[id]);
   return go(following===-1?next:following);
  }
- go(state.pos+1<state.list.length?state.pos+1:next);
+ go(session.pos+1<session.list.length?session.pos+1:next);
 };
 $('save').onclick=()=>{state.marks[current()]=!state.marks[current()];render()};
-$('prev').onclick=()=>go(state.pos-1);
+$('prev').onclick=()=>go(session.pos-1);
 $('back').onclick=()=>{page--;grid()};
 $('forward').onclick=()=>{page++;grid()};
 function filter(){
@@ -892,43 +969,54 @@ function filter(){
  return list;
 }
 function settings(both=false){
- $('year').value=state.criteria?.year||'';
- $('category').value=state.criteria?.category||'';
- $('mode').selectedIndex=state.criteria?.mode||0;
- $('random').checked=both||!!state.random;
- $('randomChoices').checked=both||!!state.randomChoices;
+ $('year').value=folderDate||state.criteria?.year||'';
+ $('category').value=folderDate?'':state.criteria?.category||'';
+ $('mode').selectedIndex=folderDate?0:state.criteria?.mode||0;
+ $('random').checked=both||!!session.random;
+ $('randomChoices').checked=both||!!session.randomChoices;
  filter();$('modal').showModal();
 }
 $('settings').onclick=()=>settings();
 $('shuffle').onclick=()=>{
- const pending=state.list.filter(id=>!state.answers[id]);
+ const pending=session.list.filter(id=>!session.answers[id]);
  if(!pending.length)return settings(true);
  const queue=shuffled(pending);
  if(queue.length>1&&queue[0]===current()){
   const other=1+Math.floor(Math.random()*(queue.length-1));
   [queue[0],queue[other]]=[queue[other],queue[0]];
  }
- for(const id of pending)delete state.orders[id];
+ for(const id of pending)delete session.orders[id];
  let index=0;
- state.list=state.list.map(id=>state.answers[id]?id:queue[index++]);
- state.random=state.randomChoices=true;
- go(state.list.indexOf(queue[0]));
+ session.list=session.list.map(id=>session.answers[id]?id:queue[index++]);
+ session.random=session.randomChoices=true;
+ go(session.list.indexOf(queue[0]));
 };
 $('modal').onchange=filter;
 $('closeBtn').onclick=()=>$('modal').close();
 $('start').onclick=()=>{
  const list=filter();if(!list.length)return;
- state.criteria={year:$('year').value,category:$('category').value,mode:$('mode').selectedIndex};
- state.random=$('random').checked;
- state.randomChoices=$('randomChoices').checked;
- state.orders={};
- view='home';tab='all';listPage=0;returnScroll=0;
+ const inFolder=folderDate&&$('year').value===folderDate&&!$('category').value&&!$('mode').selectedIndex;
+ if(!inFolder)selectSession();
+ if(!inFolder)state.criteria={year:$('year').value,category:$('category').value,mode:$('mode').selectedIndex};
+ session.random=$('random').checked;
+ session.randomChoices=$('randomChoices').checked;
+ session.orders={};
+ view=inFolder?'folder':'home';tab='all';listPage=0;returnScroll=0;
  $('search').value=$('period').value=$('topic').value='';
- state.list=state.random?shuffled(list):list;
- state.answers={};$('modal').close();go(0);
+ session.list=session.random?shuffled(list):list;
+ session.answers={};$('modal').close();go(0);
 };
-let restorePractice=false;
-try{restorePractice=sessionStorage.getItem(key+'.screen')==='practice'}catch{}
-if(restorePractice)go(state.pos);
+let screen='',date='';
+try{
+ screen=sessionStorage.getItem(key+'.screen');
+ date=sessionStorage.getItem(key+'.folder');
+}catch{}
+if(!folders.has(date))date='';
+if(screen==='practice'){
+ selectSession(date);
+ if(date)view='folder';
+ go(session.pos);
+}else if(screen==='folders')browse('folders');
+else if(screen==='folder'&&date)browse('folder',date);
 else browse('home');
 </script></html>
