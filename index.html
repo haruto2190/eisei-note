@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#104c41">
+<meta name="theme-color" content="#103e36">
 <title>衛生ノート｜第一種衛生管理者 過去問演習</title>
 <!-- Study Icons: Apache License 2.0
 
@@ -603,6 +603,128 @@ progress::-moz-progress-bar{background:#1b9975;border-radius:20px}
  .hero h2{font-size:1.17rem}
  .hero p{max-width:100%}
 }
+/* Study dashboard */
+:root{--page:#f8f8f1;--ink:#143832;--accent:#096958;--primary:#096958;--line:#dde5da;--muted:#516a60;--gold:#ffcf68}
+.sidebar{background:#103e36;color:white;border:0}
+.brand-icon{background:var(--gold);color:#103e36;transform:rotate(-5deg)}
+.brand small,.save-indicator,.save-indicator .icon{color:#c0ded1}
+.sidebar nav button{color:#e0f2e8}
+.sidebar nav button[aria-current]{background:#d5f5dc;color:#123e34}
+.sidebar nav button:hover{background:#26594d;color:white}
+.sidebar-footer{border-color:#ffffff30}
+.topbar{background:transparent;border-bottom:1px solid var(--line)}
+.topbar-title{color:var(--ink)}
+.button{border-radius:100px;padding-inline:19px}
+.button.primary{background:var(--gold);color:#24382d}
+.button.primary:hover{background:#ffbd45}
+#dashboard{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(280px,1fr);gap:18px;margin-bottom:30px}
+#dashboard .intro{grid-column:1/-1;margin:0;align-items:center}
+#dashboard h1{font-size:clamp(1.35rem,2.2vw,1.75rem)}
+.hero{min-width:0;min-height:270px;padding:28px;background:#e4f3dc;color:var(--ink);border-radius:24px}
+.scenery{position:absolute;top:0;right:0;width:100%;height:100%;max-width:650px;z-index:-1;pointer-events:none}
+.hero-content{max-width:61%}
+.hero-eyebrow{color:#1c5947;font-size:.83rem}
+.hero h2{font-size:clamp(1.45rem,2.35vw,2rem);font-weight:850;line-height:1.45;letter-spacing:.02em}
+.hero p{color:#264b40;font-size:.89rem;max-width:none}
+.hero .button.primary{color:white;background:#0e4b3d}
+.hero .button.primary:hover{background:#146352}
+#resume::after{content:"→";margin-left:8px}
+.summary{display:flex;flex-direction:column;justify-content:space-between;background:white;border:1px solid var(--line);border-radius:24px;padding:20px;gap:12px}
+.completion{display:flex;gap:16px;align-items:center}
+.ring{position:relative;isolation:isolate;display:grid;place-items:center;flex:none;width:76px;aspect-ratio:1;border-radius:50%;background:conic-gradient(#13a17a var(--progress,0%),#e6efe8 0);font-size:1.16rem;font-weight:800}
+.ring::before{content:'';position:absolute;inset:7px;border-radius:50%;background:white;z-index:-1}
+.completion h2{font-size:1rem;margin-bottom:4px}
+.completion small{font-weight:500;font-size:.82rem}
+#stats{display:flex;gap:2px;margin:0;border-block:1px solid var(--line);padding-block:10px}
+#stats .stat{flex:1;flex-direction:column;justify-content:center;min-height:0;border:none;padding:5px 1px;text-align:center;gap:3px;border-radius:8px}
+#stats .stat:hover{background:var(--surface-hover);box-shadow:none}
+#stats .stat-icon{width:auto;height:auto;font-size:1.07rem;background:none}
+#stats strong{font-size:1.18rem}
+#stats .stat-label{font-size:.74rem;white-space:nowrap}
+#stats small{margin-left:2px;font-size:.7rem}
+#folderShortcut{justify-content:center;align-self:stretch;margin:0;padding:5px;font-size:.87rem;border-radius:8px}
+#folderShortcut::after{content:'›';font-size:1.18rem;line-height:1}
+#folderShortcut:hover{background:var(--surface-hover)}
+.filter{border-radius:100px}
+.filter[aria-pressed=true]{color:white;background:#185848}
+.question-list:not(:has(.empty)){border:1px solid var(--line);border-radius:16px;overflow:hidden;background:white;gap:0}
+.question-row{border-radius:0;border:0;min-height:70px}
+.question-row+.question-row{border-top:1px solid var(--line)}
+.question-row:hover{background:var(--surface-hover)}
+.question-link{padding-inline:17px}
+.question-link::after{content:'›';color:var(--muted);font-size:1.3rem}
+.question-row .subject-chip{background:#f1f2df;color:#55602e}
+#rows .q-title{font-weight:650}
+.folder-grid{row-gap:28px;margin-top:36px}
+.folder-card{position:relative;background:#ecf4dc;border-color:#dbe7c9;border-radius:0 16px 16px 16px}
+.folder-card:nth-child(even){background:#dff2e9;border-color:#c7e6d7}
+.folder-card::before{content:'';position:absolute;top:-13px;left:-1px;height:13px;width:32%;border-radius:12px 30px 0 0;background:inherit;border:1px solid;border-color:inherit;border-bottom:none}
+.folder-card .icon,.folder-card:nth-child(even) .icon{background:#ffffffc9}
+.folder-card progress::-webkit-progress-bar{background:#fff}
+.detail-header{background:#12493e;padding:20px 24px;color:white;border-radius:18px}
+.detail-header p,.detail-header .detail-folder{color:#c0efdb}
+.detail-header h1{font-size:1.46rem}
+.detail-header .subject-chip{background:#d6f6df;color:#164a3e}
+.detail-header .chip:not(.done,.weak){background:#ffffff25;color:white}
+#practice .choice-list{border:none;padding:0}
+#practice .choice-list legend{padding:0 0 12px}
+#practice .choice-option{border-radius:14px;padding:13px;gap:12px}
+.choice-label{display:grid;place-items:center;background:#eff5ef;border-radius:50%;width:28px;height:28px;font-weight:750;font-size:.92rem}
+.choice.chosen .choice-label,.choice.correct .choice-label{background:#12634d;color:white}
+.choice.wrong .choice-label{background:#a33246;color:white}
+#practice .stack section:first-child{background:#def1e7}
+#grid button{border-radius:50px}
+@media(max-width:1160px){
+ #dashboard{grid-template-columns:minmax(0,1fr)}
+ .summary{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:12px;padding:16px}
+ #stats{border:none;border-left:1px solid var(--line);padding:0 0 0 10px}
+ #folderShortcut{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px;border-radius:0}
+ .hero{min-height:240px}
+}
+@media(max-width:760px){
+ .sidebar{padding-bottom:10px}
+ .brand-icon{height:34px;width:34px}
+ .topbar{padding-block:10px}
+ .topbar-title{font-size: .82rem}
+ #dashboard{gap:12px;margin-bottom:24px}
+ .summary{border-radius:18px}
+ .hero{border-radius:18px;padding:21px;min-height:218px}
+ .hero h2{font-size:1.35rem}
+ .hero p{font-size:.81rem}
+ .hero .button{font-size:.85rem;padding-inline:15px}
+ #practice .detail-header{padding:16px;display:grid;grid-template-columns:1fr auto}
+ #practice .detail-header>div{grid-column:1/-1}
+ #practice .detail-header .chip{justify-self:start}
+ #practice .detail-header h1{font-size:1.2rem}
+ .question-link{padding-inline:10px}
+}
+@media(max-width:600px){
+ .scenery{height:100%;max-width:none;width:139%;right:-8%;top:auto;bottom:0}
+ .hero{background:linear-gradient(#e2f3df,#e4f3dc);align-items:flex-start;min-height:235px}
+ .hero::before{content:'';position:absolute;inset:0;background:linear-gradient(#e2f3df 0%,transparent 37%),linear-gradient(90deg,#e4f3dc 3%,#e4f3dcdf 30%,transparent 67%);z-index:-1}
+ .hero-content{max-width:82%}
+ .hero h2{font-size:1.42rem}
+ .hero p{margin-top:5px}
+ .hero .button{margin-top:23px}
+ .summary{display:flex;gap:10px;padding:15px 14px 11px;align-items:stretch}
+ .completion{justify-content:center;gap:12px}
+ .completion h2{font-size:.86rem;margin-bottom:0}
+ .completion small{font-size:.79rem}
+ .ring{width:58px;font-size:.87rem}
+ .ring::before{inset:5px}
+ #stats{padding:10px 0 0;border-left:none;border-top:1px solid var(--line)}
+ #stats .stat{padding:2px 0}
+ #stats .stat-icon{display:none}
+ .question-link::after{display:none}
+}
+@media(max-width:380px){
+ .topbar-title{display:none}
+ .topbar-actions{width:100%}
+ .topbar-actions .button{flex:1;white-space:nowrap}
+ .hero{min-height:213px;padding:17px}
+ .hero h2{font-size:1.2rem}
+ .hero p{font-size:.77rem}
+}
 </style>
 <div class="shell">
  <aside class="sidebar">
@@ -638,64 +760,62 @@ progress::-moz-progress-bar{background:#1b9975;border-radius:20px}
      <button class="button primary" id="folderResume">問題を解く</button>
     </div>
     <div id="dashboard">
-     <div class="intro"><div><h1>学習ダッシュボード</h1><p>過去問を解いて、苦手なところを復習しよう。</p></div>
+     <div class="intro"><div><h1>今日の学習</h1></div>
      <span class="today"><span class="icon" aria-hidden="true">calendar_today</span><span id="today"></span></span></div>
      <section class="hero">
-      <svg class="hero-art" aria-hidden="true" viewBox="0 0 500 250" xmlns="http://www.w3.org/2000/svg">
+<svg class="scenery" aria-hidden="true" viewBox="0 0 720 300" preserveAspectRatio="xMaxYMax slice">
  <defs>
-  <linearGradient id="board" x1="0" y1="0" x2="1" y2="1">
-   <stop stop-color="#8bf2cc"/><stop offset="1" stop-color="#2aad8a"/>
+  <linearGradient id="sky" x2="0" y2="1">
+   <stop stop-color="#b1e1d4"/><stop offset=".51" stop-color="#fff0bf"/><stop offset="1" stop-color="#ffba75"/>
   </linearGradient>
-  <linearGradient id="pageTint" x2=".8" y2="1">
-   <stop stop-color="#ffffff"/><stop offset="1" stop-color="#e7f8ee"/>
-  </linearGradient>
-  <linearGradient id="metal" x2=".4" y2="1">
-   <stop stop-color="#ffffff"/><stop offset="1" stop-color="#b2d6c9"/>
-  </linearGradient>
-  <filter id="shade" x="-50%" y="-50%" width="220%" height="220%">
-   <feDropShadow dx="3" dy="7" stdDeviation="6" flood-color="#002e23" flood-opacity=".38"/>
-  </filter>
-  <g id="check">
-   <rect width="20" height="20" rx="5" fill="#c6f2df"/>
-   <path d="M5 10l4 4L16 6" fill="none" stroke="#118461" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-   <path d="M31 6H98M31 15H78" stroke="#94c6b6" stroke-width="5" stroke-linecap="round"/>
-  </g>
-  <path id="spark" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12" fill="#dcffae"/>
+  <linearGradient id="veil"><stop stop-color="#e4f3dc"/><stop offset=".48" stop-color="#e4f3dc" stop-opacity=".93"/><stop offset=".76" stop-color="#e4f3dc" stop-opacity="0"/></linearGradient>
+  <linearGradient id="water" x2="0" y2="1"><stop stop-color="#afded0"/><stop offset="1" stop-color="#68b3a4"/></linearGradient>
+  <linearGradient id="pine" x2=".85" y2=".3"><stop stop-color="#0f5e53"/><stop offset="1" stop-color="#083931"/></linearGradient>
+  <g id="fir"><path d="M0 0l-11 27 5-2-12 23 9-4-16 28 13-5-20 31 29-6v11h6V92l29 6-20-31 13 5-16-28 9 4L6 25l5 2Z"/></g>
+  <g id="grove"><use href="#fir" transform="translate(0,35) scale(.65)"/><use href="#fir" transform="translate(27,10) scale(.95)"/><use href="#fir" transform="translate(51,43) scale(.6)"/><use href="#fir" transform="translate(72,23) scale(.78)"/></g>
  </defs>
- <circle cx="272" cy="144" r="138" fill="#79eabe" opacity=".10"/>
- <circle cx="272" cy="144" r="169" fill="none" stroke="#91f9c8" stroke-opacity=".17"/>
- <path d="M5 146h66l15-22 14 44 21-84 18 62h209l13-16 10 31 17-56 12 41h91" stroke="#7cf5ca" opacity=".43" stroke-width="2" fill="none" stroke-linejoin="round"/>
- <use href="#spark" x="148" y="48"/><use href="#spark" x="406" y="68"/><use href="#spark" x="115" y="202"/>
- <g transform="translate(175 29) rotate(-11 84 103)" filter="url(#shade)">
-  <rect y="5" width="158" height="204" rx="15" fill="#14846d"/>
-  <rect width="158" height="204" rx="15" fill="url(#board)"/>
-  <rect x="12" y="17" width="134" height="175" rx="7" fill="#b8e0c9"/>
-  <rect x="12" y="13" width="134" height="175" rx="7" fill="url(#pageTint)"/>
-  <rect x="44" y="1" width="70" height="23" rx="6" fill="#6c9c90"/>
-  <path d="M44 18V6q0-8 8-8h14a13 13 0 0 1 26 0h14q8 0 8 8v12z" fill="url(#metal)"/>
-  <circle cx="79" cy="-2" r="5" fill="#267967"/>
-  <path d="M69 33h19v10h10v19H88v10H69V62H59V43h10z" fill="#108464"/>
-  <use href="#check" x="28" y="84"/><use href="#check" x="28" y="117"/><use href="#check" x="28" y="150"/>
+ <rect width="720" height="300" fill="url(#sky)"/>
+ <circle cx="559" cy="95" r="81" fill="#fff5c5" opacity=".4"/>
+ <circle cx="559" cy="95" r="56" fill="#ffe8a0"/>
+ <circle cx="559" cy="95" r="45" fill="#ffb94e"/>
+ <path fill="#fffbe8" opacity=".9" d="M425 87q7-8 21-7 16-24 43-5 17-4 29 7 18 0 20 5zm185-33q4-6 19-5 10-15 30-6 13-1 17 6 18 0 20 5zM514 115q42-6 61-2 34-8 68 2z"/>
+ <path d="M485 46q7 0 10 6 3-7 10-8m-49 19q6 0 8 4 4-6 9-5m48-32q4-1 7 3 2-5 7-6" stroke="#2a6257" fill="none" stroke-linecap="round" stroke-width="2"/>
+ <path d="m0 170 280-53 104 47 49-44 32 14 31-18 47 36 97-68 80 38v99H0Z" fill="#8fbdab"/>
+ <path d="m498 184 142-100-13 27-23 11-8 14-14-2-31 37z" fill="#cee1bf"/>
+ <path d="M0 195l336-70 45 19 58-40 80 59 28 6 47 47H0Z" fill="#559e91"/>
+ <path d="m377 145 62-41-22 38-19 5-8 11-48 10z" fill="#73b4a0"/>
+ <path d="m720 86-47 14-51 39-35 12-88 53 221 4z" fill="#398978"/>
+ <path d="M0 160q270-37 381-5l162 46-543 24Z" fill="#328072"/>
+ <path d="M720 146q-65 8-110 32t-100 24l210 7Z" fill="#126957"/>
+ <path d="M0 204H720V300H0Z" fill="url(#water)"/>
+ <path d="M530 205h52l-24 5 12 4-30 5 39 2-29 7 31 5-62 6 15-7-18-8 26-4-17-3 22-6Z" fill="#fff1bc" opacity=".8"/>
+ <path d="M428 213h49m10 19h51m21-12h60m-171 27h45m49 9h66m-84-15h47" stroke="#e7f2cf" stroke-width="2" stroke-linecap="round"/>
+ <g fill="#18604f"><use href="#grove" transform="translate(632 138) scale(.65)"/><use href="#grove" transform="translate(602 158) scale(.47)"/></g>
+ <path d="M720 194q-49-4-99 7l-42 9 141 14Z" fill="#206951"/>
+ <g transform="translate(596 161)">
+  <path d="M0 23 20 2l21 21v22H0z" fill="#d88343"/><path d="M39 20h29v25H39Z" fill="#a95b32"/>
+  <path d="M17 0h33l24 25H37Z" fill="#193f38"/><path d="M-5 27 18 1l22 26" fill="none" stroke="#103f31" stroke-width="6"/>
+  <path fill="#fff4a3" d="M12 27h13v18H12zm35 2h6v8h-6zm10 0h6v8h-6z"/>
  </g>
- <g transform="translate(374 25) rotate(29)" filter="url(#shade)">
-  <rect width="20" height="176" rx="8" fill="#ffd269"/>
-  <path d="M0 16V7a7 7 0 0 1 7-7h6a7 7 0 0 1 7 7v9z" fill="#ff978b"/>
-  <path d="M0 23h6v147H0z" fill="#fff3aa"/><path d="M14 23h6v147h-6z" fill="#e8a838"/>
-  <path d="M0 16h20v11H0z" fill="url(#metal)"/>
-  <path d="M0 170h20l-10 28z" fill="#fff1ce"/><path d="M6 187h8l-4 11z" fill="#133c34"/>
- </g>
- <g transform="translate(353 193)" filter="url(#shade)">
-  <circle r="39" fill="#136c55"/><circle cy="-3" r="39" fill="#c4f88d"/>
-  <path d="M-17-3l11 11 22-24" stroke="#14634c" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
- </g>
+ <g fill="#196858"><use href="#grove" transform="translate(344 153) scale(.65)"/><use href="#grove" transform="translate(402 167) scale(.5)"/></g>
+ <path d="M0 176q336-10 491 44l-73 10 89 36L0 300Z" fill="#1b6e59"/>
+ <path d="M0 207q297-29 436 39t284-30v84H0Z" fill="#144f42"/>
+ <g fill="url(#pine)"><use href="#grove" transform="translate(656 60) scale(1.9)"/><use href="#fir" transform="translate(654 126) scale(1.2)"/><use href="#grove" transform="translate(590 192) scale(.86)"/><use href="#grove" transform="translate(274 102) scale(1.68)"/></g>
+ <path d="M0 240q283-30 442 37t278-82v105H0Z" fill="#0b4038"/>
+ <rect width="720" height="300" fill="url(#veil)"/>
 </svg>
-
       <div class="hero-content"><div class="hero-eyebrow"><span class="icon" aria-hidden="true">history</span><span id="eyebrow"></span></div>
       <h2 id="resumeTitle"></h2><p id="resumeInfo"></p>
       <button class="button primary" id="resume"><span class="icon" aria-hidden="true">auto_stories</span><span id="resumeText"></span></button></div>
      </section>
-     <div id="stats" class="stats"></div>
+     <section class="summary" aria-label="学習状況">
+      <div class="completion">
+       <div id="completionRate" class="ring"></div>
+       <div><h2>学習の進み具合</h2><small id="completionLabel"></small></div>
+      </div>
+      <div id="stats" class="stats"></div>
      <button id="folderShortcut" data-view="folders"><span class="icon" aria-hidden="true">folder</span>公表回別フォルダを開く</button>
+     </section>
     </div>
     <div class="list-head"><h2 id="listTitle">問題一覧</h2>
      <div class="list-controls"><label class="search"><span class="icon" aria-hidden="true">search</span><input type="search" id="search" placeholder="問題を検索" aria-label="問題を検索"></label>
@@ -870,10 +990,15 @@ function catalog(){
  const totals={all:size,weak:0,done:0,new:0};
  for(const id of session.list)totals[statusFor(id)]++;
  $('badge').textContent=totals.weak||'';
- $('eyebrow').textContent=session.started||count?'前回の続き':'第一種衛生管理者';
- $('resumeTitle').textContent=session.started||count?label(questions[current()][0])+' 問'+questions[current()][1]:'学習を始めよう';
- $('resumeInfo').textContent=session.started||count?size+'問中 '+count+'問 解答済み':'令和4〜8年公表・全438問';
+ $('eyebrow').textContent=session.started||count?'前回の続き':'令和4〜8年公表';
+ $('resumeTitle').textContent=session.started||count?label(questions[current()][0])+' 問'+questions[current()][1]:'第一種衛生管理者';
+ $('resumeInfo').textContent=session.started||count?size+'問中 '+count+'問 解答済み':'過去問演習　全438問';
  $('resumeText').textContent=session.started||count?'続きを解く':'問題を解く';
+ const attempted=size-totals.new;
+ const progress=100*attempted/size;
+ $('completionRate').style.setProperty('--progress',progress+'%');
+ $('completionRate').textContent=(progress>0&&progress<1?"<1":Math.floor(progress))+'%';
+ $('completionLabel').textContent=size+'問中 '+attempted+'問 解答済み';
  $('stats').replaceChildren();
  for(const [name,icon] of [['all','book'],['weak','star'],['done','check_circle']]){
   const btn=document.createElement('button');btn.className='stat';
